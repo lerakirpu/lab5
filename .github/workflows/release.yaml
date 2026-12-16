@@ -75,8 +75,15 @@ jobs:
 
       - name: Package (Windows)
         if: runner.os == 'Windows'
+        shell: pwsh
         run: |
-          Compress-Archive -Path build\physics.exe -DestinationPath physics-windows.zip
+          $exe = Get-ChildItem -Path build -Filter physics.exe -Recurse | Select-Object -First 1
+          if (-not $exe) {
+            Write-Error "physics.exe не найден в build/"
+            exit 1
+          }
+          Write-Host "Найден: $($exe.FullName)"
+          Compress-Archive -Path $exe.FullName -DestinationPath physics-windows.zip
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
