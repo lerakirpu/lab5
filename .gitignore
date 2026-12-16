@@ -1,0 +1,19 @@
+# Сборка
+build/
+cmake-build-*/
+_deps/
+sfml-src/
+
+# IDE
+.vscode/
+.vs/
+.idea/
+
+# Прочее
+*.exe
+*.obj
+*.pdb
+*.ilk
+*.dll
+*.lib
+*.exp
