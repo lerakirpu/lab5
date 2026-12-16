@@ -3,13 +3,13 @@ project(physics)
 
 set(CMAKE_CXX_STANDARD 17)
 
-# Пытаемся найти предустановленный SFML
-find_package(SFML COMPONENTS graphics)
+# Пытаемся найти предустановленный SFML (SFML 3 использует компонент Graphics)
+find_package(SFML COMPONENTS Graphics QUIET)
 
 if (SFML_FOUND)
     message(STATUS "The SFML installed in the system will be used")
 else ()
-    # Если SFML не найден - выкачиваем и собираем из исходников
+    # Если SFML не найден - выкачиваем и собираем из исходников (SFML 2.6.x)
     message(STATUS "Get SFML from the source code")
     include(FetchContent)
     FetchContent_Declare(SFML
@@ -35,7 +35,14 @@ add_executable(physics
         main.cpp World.cpp Ball.cpp Physics.cpp Color.cpp Painter.cpp
         Dust.cpp
         black_box/Application.cpp black_box/View.cpp black_box/PainterImpl.cpp)
-target_link_libraries(physics PRIVATE sfml-graphics)
+
+if (SFML_FOUND)
+    # SFML 3: цель с namespace
+    target_link_libraries(physics PRIVATE SFML::Graphics)
+else ()
+    # SFML 2 (собранная через FetchContent): цель без namespace
+    target_link_libraries(physics PRIVATE sfml-graphics)
+endif ()
 
 target_compile_options(physics PRIVATE
         $<$<CXX_COMPILER_ID:MSVC>:/W4>
